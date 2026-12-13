@@ -1,0 +1,19 @@
+[project]
+name = "support-api"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.18.4,<2",
+    "fastapi>=0.136,<1",
+    "httpx>=0.28,<0.29",
+    "uvicorn>=0.48,<1",
+    "sqlalchemy>=2,<3",
+    "psycopg[binary]>=3.3,<4",
+    "pydantic-settings>=2,<3",
+]
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.16,<1"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,55 @@
+name: culture-sport-demo
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: support
+      POSTGRES_DB: support
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set the demo database password}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U support -d support -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://support@db:5432/support
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set the demo database password}
+      AI_PROVIDER: keyword
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=5).close()"]
+      interval: 5s
+      timeout: 7s
+      retries: 12
+    networks: [data, gateway]
+  frontend:
+    build:
+      context: ./frontend
+      target: demo
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DEMO_PORT:-18765}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 5s
+      timeout: 7s
+      retries: 12
+    networks: [gateway]
+volumes:
+  pgdata:
+networks:
+  gateway:
+  data:
+    internal: true

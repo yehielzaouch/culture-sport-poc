@@ -1,0 +1,40 @@
+name: Local stack checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENAI_API_KEY: ""
+      AI_PROVIDER: auto
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the keyless demo
+        run: docker compose up --build -d --wait --wait-timeout 120
+      - name: Check frontend
+        run: |
+          docker compose exec -T frontend npm run lint
+          docker compose exec -T frontend npm run format:check
+          docker compose exec -T frontend npm run test -- --run
+      - name: Check backend and isolated PostgreSQL schemas
+        run: |
+          docker compose exec -T backend ruff check --no-cache
+          docker compose exec -T backend ruff format --check --no-cache
+          docker compose exec -T backend python -m scripts.check_seed
+          docker compose exec -T -e TEST_DATABASE_URL=postgresql+psycopg://support@db:5432/support backend pytest -q -p no:cacheprovider --ignore=tests/test_integration.py
+      - name: Compare manual and smart searches through HTTP
+        run: |
+          docker run --rm --network host -e SMOKE_URL=http://127.0.0.1:8000 -e SMART_SMOKE_PROVIDER=keyword "$(docker compose images -q backend)" pytest -q -p no:cacheprovider tests/test_integration.py
+      - if: always()
+        run: docker compose down

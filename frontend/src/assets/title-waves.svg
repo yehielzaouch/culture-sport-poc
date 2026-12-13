@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 56" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" x2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#98D1FF"/>
+      <stop offset=".45" stop-color="#81BDFF"/>
+      <stop offset="1" stop-color="#81BDFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#fade)" stroke-width="1.45" stroke-linecap="round">
+    <path vector-effect="non-scaling-stroke" d="M1 20C110 -29 170 84 359 15" opacity=".8"/>
+    <path vector-effect="non-scaling-stroke" d="M1 42C104 -14 188 100 359 15" opacity=".46"/>
+  </g>
+</svg>
